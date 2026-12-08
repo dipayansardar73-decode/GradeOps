@@ -38,3 +38,15 @@ The seven Playwright tests run against the production build in Chrome:
 All workflows assert no uncaught browser exceptions. Screenshots in docs/screenshots are captured from the actual application. Current-state exports use the same computed model as displayed tables. Sample report is generated from that model, with independently specified analytical and LP tests as the verification basis.
 
 The release workflow repeats numerical, LP and production-browser checks before deployment. Public deployment verification is recorded separately after the first successful Pages run.
+
+## Public deployment verification
+
+The [release run 48130677608](https://github.com/dipayansardar73-decode/GradeOps/actions/runs/48130677608) completed successfully for application commit `b731c2c15131c43b70727120b5c733303fd831fc`. Both `verify` and `deploy` jobs passed. Public verification followed deployment at the midnight boundary of 8–9 December 2026 IST.
+
+- Public application: https://dipayansardar73-decode.github.io/GradeOps/
+- All 7 production-browser workflows passed against that public URL without authentication (7.1 seconds).
+- Live browser console check returned no warnings or errors.
+- Public sample report returned HTTP 200 without authentication: https://dipayansardar73-decode.github.io/GradeOps/reports/synthetic-study.html
+- Synthetic load, linked station geometry, formation recomputation, import validation, constraint infeasibility/restoration, allocation matrix, report/CSV/JSON exports, persistence and mobile navigation were exercised.
+
+GitHub emitted a non-blocking notice that some action wrappers target the deprecated Node 20 runtime and were forced to Node 24. The application build uses Node 22; all verification and deployment steps succeeded. The documentation-only record commit skips CI; deployed application code remains the verified commit above.
