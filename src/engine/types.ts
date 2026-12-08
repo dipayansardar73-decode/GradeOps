@@ -1,0 +1,12 @@
+export type Point = { x: number; y: number };
+export type SurveyPoint = { point_id: string; chainage_m: number; offset_m: number; ground_rl_m: number; source: string };
+export type ProfilePoint = { chainage_m: number; formation_rl_m: number };
+export type Parameters = { leftWidth: number; rightWidth: number; leftCrossfall: number; rightCrossfall: number; cutSlope: number; fillSlope: number; maxGap: number; reuse: number; loose: number; compacted: number; rate: number; handling: number; maxHaul: number; excavationRate: number; compactionRate: number; truckCapacity: number; payload: number; density: number; method: 'aea' | 'prismoidal'; shift: number };
+export type Site = { id: string; chainage: number; capacity: number; unitCost: number; material: string; loose: number; compacted: number; unsuitableBankCapacity?: number };
+export type Route = { source: string; target: string; prohibited?: boolean; distance?: number; rate?: number; handling?: number };
+export type Project = { version: 1; name: string; provenance: string; survey: SurveyPoint[]; profile: ProfilePoint[]; params: Parameters; borrow: Site[]; waste: Site[]; routes: Route[]; fillMaterial: string; start: number; end: number };
+export type Section = { chainage: number; ground: Point[]; design: Point[]; cut: number | null; fill: number | null; complete: boolean; warnings: string[]; rl: number; leftDaylight?: Point; rightDaylight?: Point; interpolated?: boolean };
+export type Interval = { id: string; start: number; end: number; midpoint: number; cut: number; fill: number; reusableBank: number; reusableLoose: number; supply: number; unsuitableBank: number; unsuitableLoose: number; net: number; cumulative: number; method: string };
+export type TransportNode = { id: string; kind: 'cut' | 'borrow' | 'fill' | 'waste'; chainage: number; quantity: number; unitCost?: number; material?: string; accepts?: string; loose?: number; compacted?: number };
+export type Allocation = { source: string; target: string; sourceKind: string; targetKind: string; quantity: number; distance: number; rate: number; haulCost: number; handlingCost: number; procurementCost: number; disposalCost: number; cost: number; bank: number; loose: number };
+export type SolveResult = { status: 'optimal' | 'infeasible'; allocations: Allocation[]; cost: number; haulCost: number; workload: number; meanDistance: number; internal: number; borrow: number; waste: number; unmet: number; excess: number; residual: number; messages: string[] };

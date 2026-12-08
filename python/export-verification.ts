@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {solve,type Options} from '../src/engine/solver';
+import {synthetic,compute} from '../src/engine/project';
+import {csv} from '../src/engine/import';
+import {report,quantityCsv,haulCsv} from '../src/engine/export';
+import {Profile,CrossSection,Mass} from '../src/Charts';
+import type {TransportNode} from '../src/engine/types';
+let seed=7919;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+const cases=[];
+for(let k=0;k<40;k++){
+ const nodes:TransportNode[]=[];
+ for(let i=0;i<3;i++)nodes.push({id:`S${i}`,kind:'cut',chainage:random()*1000,quantity:Math.round(random()*200),material:i===2?'clay':'common'});
+ for(let i=0;i<3;i++)nodes.push({id:`F${i}`,kind:'fill',chainage:random()*1000,quantity:Math.round(random()*200),accepts:k%3===0?'common':'any'});
+ nodes.push({id:'B',kind:'borrow',chainage:1200,quantity:k%4===0?20:500,unitCost:10+k,material:'common'});
+ nodes.push({id:'W',kind:'waste',chainage:0,quantity:k%5===0?10:500,unitCost:5});
+ const options:Options={rate:20,handling:2,maxHaul:k%6===0?.2:5,routes:k%2===0?[{source:'S0',target:'F1',prohibited:true},{source:'S1',target:'F2',distance:.7,rate:35}]:[]};
+ cases.push({name:`seeded-${k}`,nodes,options,result:solve(nodes,options)});
+}
+const p=synthetic(),c=compute(p);
+const options={rate:p.params.rate,handling:p.params.handling,maxHaul:p.params.maxHaul,routes:p.routes};
+cases.push({name:'full-synthetic-corridor',nodes:c.nodes,options,result:c.result});
+fs.mkdirSync('data/synthetic',{recursive:true});
+fs.writeFileSync('data/synthetic/solver-verification.json',JSON.stringify(cases,null,2));
+fs.writeFileSync('data/synthetic/survey.csv',csv([['point_id','chainage_m','offset_m','ground_rl_m','source'],...p.survey.map(q=>[q.point_id,q.chainage_m,q.offset_m,q.ground_rl_m,q.source])]));
+fs.writeFileSync('data/synthetic/formation.csv',csv([['chainage_m','formation_rl_m'],...p.profile.map(q=>[q.chainage_m,q.formation_rl_m])]));
+fs.writeFileSync('data/synthetic/project.json',JSON.stringify(p,null,2));
+fs.writeFileSync('data/synthetic/quantities.csv',quantityCsv(c));
+fs.writeFileSync('data/synthetic/allocations.csv',haulCsv(c));
+const figures=[React.createElement(Profile,{c,selected:300,onSelect:()=>{}}),React.createElement(CrossSection,{s:c.sections[6]}),React.createElement(Mass,{c})].map(e=>renderToStaticMarkup(e));
+fs.mkdirSync('public/reports',{recursive:true});
+fs.writeFileSync('public/reports/synthetic-study.html',report(p,c,figures));
+fs.writeFileSync('docs/synthetic-summary.json',JSON.stringify({cut:c.cut,fill:c.fill,reusable:c.supply,borrow:c.result.borrow,waste:c.result.waste,unsuitableBank:c.unsuitableBank,cost:c.result.cost,haul:c.result.workload,residual:c.result.residual,sections:c.sections.length,status:c.result.status,unsuitableStatus:c.unsuitable.status},null,2));
+console.log(`Exported ${cases.length} independent solver cases, deterministic survey, project, quantities and report.`);

@@ -1,0 +1,14 @@
+{
+  "cut": 17454.236286673804,
+  "fill": 8567.765897737103,
+  "reusable": 13352.49075930546,
+  "borrow": 0,
+  "waste": 4784.724861568358,
+  "unsuitableBank": 2618.1354430010706,
+  "cost": 119121.34431835974,
+  "haul": 2367.523569741718,
+  "residual": 1.1368683772161603e-13,
+  "sections": 21,
+  "status": "optimal",
+  "unsuitableStatus": "optimal"
+}
