@@ -30,6 +30,6 @@ fs.writeFileSync('data/synthetic/quantities.csv',quantityCsv(c));
 fs.writeFileSync('data/synthetic/allocations.csv',haulCsv(c));
 const figures=[React.createElement(Profile,{c,selected:300,onSelect:()=>{}}),React.createElement(CrossSection,{s:c.sections[6]}),React.createElement(Mass,{c})].map(e=>renderToStaticMarkup(e));
 fs.mkdirSync('public/reports',{recursive:true});
-fs.writeFileSync('public/reports/synthetic-study.html',report(p,c,figures));
+fs.writeFileSync('public/reports/synthetic-study.html',report(p,c,figures,300));
 fs.writeFileSync('docs/synthetic-summary.json',JSON.stringify({cut:c.cut,fill:c.fill,reusable:c.supply,borrow:c.result.borrow,waste:c.result.waste,unsuitableBank:c.unsuitableBank,cost:c.result.cost,haul:c.result.workload,residual:c.result.residual,sections:c.sections.length,status:c.result.status,unsuitableStatus:c.unsuitable.status},null,2));
 console.log(`Exported ${cases.length} independent solver cases, deterministic survey, project, quantities and report.`);
