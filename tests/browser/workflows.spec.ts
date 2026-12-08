@@ -36,6 +36,8 @@ test('survey validation rejects malformed input and imports valid CSV',async({pa
 });
 test('haul constraints, infeasibility and route selection',async({page})=>{
  await page.getByRole('button',{name:'Haul optimisation',exact:true}).click();
+ await page.getByText('Source-to-destination allocation matrix · compacted-equivalent m³',{exact:true}).click();
+ await expect(page.locator('.allocation-matrix table')).toBeVisible();
  await page.locator('table').first().getByRole('button').first().click();
  await expect(page.locator('.allocation-focus')).toBeVisible();
  await page.getByLabel('Maximum haul').fill('0');

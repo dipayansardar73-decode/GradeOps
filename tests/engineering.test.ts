@@ -62,7 +62,7 @@ describe('import, exports and project validation',()=>{
  it('invalid material factors rejected',()=>{const p=synthetic();p.params.compacted=0;expect(()=>validateProject(p)).toThrow();});
  it('unknown project version rejected',()=>expect(()=>parseProject('{"version":2}')).toThrow());
  it('project backup roundtrip',()=>{const p=synthetic();expect(parseProject(JSON.stringify(p))).toEqual(p);});
- it('report escapes user text and includes conservation and equations',()=>{const p=synthetic();p.name='<script>alert(1)</script>';const html=report(p,compute(p));expect(html).not.toContain('<script>');expect(html).toContain('&lt;script&gt;');expect(html).toContain('Conservation residual');expect(html).toContain('A_cut');});
+ it('report escapes user text and includes conservation and equations',()=>{const p=synthetic();p.name='<script>alert(1)</script>';const html=report(p,compute(p));expect(html).not.toContain('<script>');expect(html).toContain('&lt;script&gt;');expect(html).toContain('Conservation residual');expect(html).toContain('A_cut');expect(html).toContain('Formation control levels');expect(html).toContain('Compacted / bank');});
  it('quantity and allocation CSVs declare volume basis',()=>{const c=compute(synthetic());expect(quantityCsv(c)).toContain('cut_bank_m3');expect(haulCsv(c)).toContain('compacted_equivalent_m3');expect(haulCsv(c)).toContain('unsuitable');});
  it('spreadsheet formula injection escaped',()=>expect(csv([['=HYPERLINK("evil")']])).toContain("'=HYPERLINK"));
 });
